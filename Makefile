@@ -33,21 +33,22 @@ typecheck: ## Run mypy type checking (Docker)
 	docker run --rm django-traceid-typecheck
 
 docker-test: ## Run tests in Docker (CI-compatible)
-	@# Pre-create coverage.xml as a file so the bind-mount maps file->file
-	@# (Docker auto-creates a *directory* for a missing bind source, which
-	@# then makes coverage's open(path,"w") fail). No -t is allocated, so this
-	@# also runs in CI / non-interactive contexts.
-	@rm -rf coverage.xml
-	@touch coverage.xml
-	docker build -f Dockerfile.test -t django-traceid-test .
-	docker run --rm -v "$(PWD)/coverage.xml:/app/coverage.xml" django-traceid-test
+	@# Coverage is written by the non-root test user into the bind-mounted
+	@# reports/ directory (created here, owned by the host user whose uid/gid
+	@# the image is built with), then copied to ./coverage.xml for SonarCloud.
+	@# No -t is allocated, so this also runs in CI / non-interactive contexts.
+	@mkdir -p reports
+	@rm -f reports/coverage.xml coverage.xml
+	docker build -f Dockerfile.test --build-arg UID=$$(id -u) --build-arg GID=$$(id -g) -t django-traceid-test .
+	docker run --rm -v "$(PWD)/reports:/app/reports" django-traceid-test
+	cp reports/coverage.xml coverage.xml
 
 docker-test-matrix: ## Run tests in Docker across Python x Django (override MATRIX_PYTHON / MATRIX_DJANGO)
 	@fail=0; for py in $(MATRIX_PYTHON); do for dj in $(MATRIX_DJANGO); do \
 		echo "=== Python $$py / Django $$dj ==="; \
-		rm -rf coverage.xml; touch coverage.xml; \
-		docker build -q -f Dockerfile.test --build-arg PYTHON_VERSION=$$py --build-arg DJANGO_VERSION=$$dj -t django-traceid-test:$$py-$$dj . >/dev/null \
-		&& docker run --rm -v "$(PWD)/coverage.xml:/app/coverage.xml" django-traceid-test:$$py-$$dj || fail=1; \
+		mkdir -p reports; rm -f reports/coverage.xml; \
+		docker build -q -f Dockerfile.test --build-arg UID=$$(id -u) --build-arg GID=$$(id -g) --build-arg PYTHON_VERSION=$$py --build-arg DJANGO_VERSION=$$dj -t django-traceid-test:$$py-$$dj . >/dev/null \
+		&& docker run --rm -v "$(PWD)/reports:/app/reports" django-traceid-test:$$py-$$dj || fail=1; \
 	done; done; exit $$fail
 
 build: ## Build wheel distribution package
