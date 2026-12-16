@@ -19,7 +19,7 @@ COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
 COPY tests/ ./tests/
 
-RUN uv lock --check && uv sync --locked --extra dev
+RUN uv lock --check && uv sync --locked --extra dev --no-build
 
 # Pin a specific Django minor (e.g. 5.2) when DJANGO_VERSION is set: the
 # override is layered at run time with `uv run --with`, the lock stays intact.
