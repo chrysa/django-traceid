@@ -14,4 +14,8 @@ COPY tests/ ./tests/
 
 RUN uv lock --check && uv sync --locked --extra dev --no-build
 
+# Run as non-root user (mypy writes its cache under /app).
+RUN useradd --create-home appuser && chown -R appuser:appuser /app
+USER appuser
+
 CMD ["uv", "run", "--locked", "--no-sync", "mypy", "src/django_traceid"]
