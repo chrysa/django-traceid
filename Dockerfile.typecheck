@@ -12,6 +12,6 @@ COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
 COPY tests/ ./tests/
 
-RUN uv lock --check && uv sync --locked --extra dev
+RUN uv lock --check && uv sync --locked --extra dev --no-build
 
 CMD ["uv", "run", "--locked", "--no-sync", "mypy", "src/django_traceid"]
