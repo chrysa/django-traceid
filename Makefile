@@ -4,29 +4,29 @@
 MATRIX_PYTHON ?= 3.13 3.14
 MATRIX_DJANGO ?= 5.2 6.0
 
-.PHONY: help install dev test test-cov lint format typecheck docker-test docker-test-matrix build pre-commit clean
+.PHONY: help install dev test test-cov lint format typecheck docker-test docker-test-matrix build lock lock-check pre-commit clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | \
 		awk 'BEGIN{FS=":.*##"}{printf "  %-20s %s\n", $$1, $$2}'
 
-install: ## Install dev dependencies
-	pip install -e ".[dev]"
+install: ## Install dev dependencies (uv, locked)
+	uv sync --locked --extra dev
 
 dev: install ## Alias for install (no separate dev server)
 
 test: ## Run unit tests
-	pytest
+	uv run --locked pytest
 
 test-cov: ## Run tests with coverage
-	pytest --cov=django_traceid --cov-report=term-missing --cov-report=xml
+	uv run --locked pytest --cov=django_traceid --cov-report=term-missing --cov-report=xml
 
 lint: ## Run ruff linter
-	ruff check .
+	uv run --locked ruff check .
 
 format: ## Auto-format code
-	ruff format .
-	ruff check --fix .
+	uv run --locked ruff format .
+	uv run --locked ruff check --fix .
 
 typecheck: ## Run mypy type checking (Docker)
 	docker build -f Dockerfile.typecheck -t django-traceid-typecheck .
@@ -51,7 +51,13 @@ docker-test-matrix: ## Run tests in Docker across Python x Django (override MATR
 	done; done; exit $$fail
 
 build: ## Build wheel distribution package
-	python -m build
+	uv build
+
+lock: ## Refresh uv.lock after editing pyproject.toml
+	uv lock
+
+lock-check: ## Fail if uv.lock is out of date with pyproject.toml
+	uv lock --check
 
 pre-commit: ## Run all pre-commit checks
 	pre-commit run --all-files
@@ -61,4 +67,4 @@ clean: ## Remove build artifacts
 	find . -type d -name __pycache__ -exec rm -rf {} +
 
 .PHONY: ci
-ci: lint typecheck test  ## CI: run all checks (lint + typecheck + test)
+ci: lock-check lint typecheck test  ## CI: run all checks (lock-check + lint + typecheck + test)

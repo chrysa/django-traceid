@@ -1,27 +1,28 @@
 # Test image — runs the full suite with coverage gate (CI parity).
 # Built and run by `make docker-test`.
+# uv native: dependencies come from the committed uv.lock (UV-STANDARD).
 # Overridable for the local compatibility matrix (`make docker-test-matrix`);
 # defaults keep CI parity (latest Python, latest Django).
 ARG PYTHON_VERSION=3.14
-FROM python:${PYTHON_VERSION}-slim
+FROM ghcr.io/astral-sh/uv:0.13.15-python${PYTHON_VERSION}-trixie-slim
 ARG DJANGO_VERSION=
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    UV_NO_CACHE=1 \
+    DJANGO_VERSION=${DJANGO_VERSION}
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir --upgrade pip setuptools>=70 wheel
-
-COPY pyproject.toml README.md ./
+COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
 COPY tests/ ./tests/
 
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN uv lock --check && uv sync --locked --extra dev
 
-# Pin a specific Django minor (e.g. 5.2) when DJANGO_VERSION is set.
-RUN if [ -n "$DJANGO_VERSION" ]; then pip install --no-cache-dir "django==${DJANGO_VERSION}.*"; fi
-
+# Pin a specific Django minor (e.g. 5.2) when DJANGO_VERSION is set: the
+# override is layered at run time with `uv run --with`, the lock stays intact.
 # pytest-cov (configured in pyproject addopts: --cov + --cov-fail-under=85)
 # owns coverage; just add the XML report for SonarCloud.
-CMD ["pytest", "--cov-report=xml"]
+CMD ["sh", "-c", "exec uv run --locked --no-sync ${DJANGO_VERSION:+--with django==${DJANGO_VERSION}.*} pytest --cov-report=xml"]
