@@ -27,6 +27,21 @@ Project-agnostic, end-to-end trace/request id propagation for Django (HTTP, logg
     README.md
     ape-transform-v2.md
     ape_hook.py
+  commands/
+    adr-new.md
+    commit.md
+    custom-init.md
+    help-commands.md
+    issue.md
+    reviewpr.md
+    test.md
+    wf-bugfix.md
+    wf-decision.md
+    wf-feature.md
+    wf-fleet-sweep.md
+    wf-issue.md
+    wf-pr-review.md
+    wf-release-lib.md
   hooks/
     check-no-env-files.cjs
     circuit-breaker.cjs
@@ -60,6 +75,8 @@ Project-agnostic, end-to-end trace/request id propagation for Django (HTTP, logg
       scripts/
     clean-architecture/
       SKILL.md
+    cli/
+      SKILL.md
     commit/
       SKILL.md
     contract-testing/
@@ -87,6 +104,12 @@ Project-agnostic, end-to-end trace/request id propagation for Django (HTTP, logg
       SKILL.md
     issue/
       SKILL.md
+    plan-execute/
+      SKILL.md
+    plan-start/
+      SKILL.md
+    plan-validate/
+      SKILL.md
     plan/
       SKILL.md
     release-changelog/
@@ -112,6 +135,15 @@ Project-agnostic, end-to-end trace/request id propagation for Django (HTTP, logg
     verification-loop/
       SKILL.md
   thresholds.json
+  workflows/
+    README.md
+    bugfix.js
+    feature.js
+    fleet-sweep.js
+    pr-review.js
+.codex/
+  rules/
+    prism-ai-lint.rules
 .editorconfig
 .env.example
 .gitattributes
@@ -226,6 +258,7 @@ tests/
   test_middleware.py
   test_rq.py
   urls.py
+uv.lock
 
 ## Key configuration
 
