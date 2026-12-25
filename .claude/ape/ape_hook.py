@@ -57,6 +57,8 @@ MIN_CUES = 3
 SHORT_FOLLOWUP = 200
 MIN_LENGTH = 15
 BLOCKING_LENGTH = 600
+# TECHNICAL is quadratic on long unbroken text: scan the start of the prompt only.
+TECHNICAL_SCAN = 2000
 CORE = re.compile(r"<!-- ape:inject -->(.*?)<!-- ape:end -->", re.DOTALL)
 
 
@@ -93,7 +95,7 @@ def triage(prompt: str, seen: bool) -> str:
         return "SILENT"
     if FORCE_BLOCK.search(p):
         return "BLOCKING"
-    if len(p) < MIN_LENGTH or TECHNICAL.search(p):
+    if len(p) < MIN_LENGTH or TECHNICAL.search(p[:TECHNICAL_SCAN]):
         return "SILENT"
     cues = len({m.group(0).lower() for m in STRUCTURE_CUES.finditer(p)})
     if cues >= MIN_CUES or (seen and len(p) < SHORT_FOLLOWUP):
