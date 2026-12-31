@@ -105,3 +105,6 @@ Thumbs.db
 *.key
 secrets/
 CLAUDE.local.md
+
+# Test reports written by the non-root Docker test user
+reports/
