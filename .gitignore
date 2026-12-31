@@ -97,9 +97,7 @@ Thumbs.db
 .claude/worktrees/
 .claude/hooks/*-state.json
 
-.claude-plugin-setup-report.md
-
-# ai-lint: keep secrets and local config out of git
+# prism-ai-lint: keep secrets and local config out of git
 .env
 .env.*
 !.env.example
@@ -107,3 +105,9 @@ Thumbs.db
 *.key
 secrets/
 CLAUDE.local.md
+
+# Test reports written by the non-root Docker test user
+reports/
+
+# Claude plugin setup report (local)
+.claude-plugin-setup-report.md
